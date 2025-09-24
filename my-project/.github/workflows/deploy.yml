@@ -1,0 +1,19 @@
+version: '3.8'
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile   # hoặc ./Dockerfile
+    image: ${DOCKER_USERNAME}/myapp-backend:${IMAGE_TAG:-latest}
+    container_name: myapp-backend
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__DefaultConnection=${DB_CONNECTION_STRING}
+    ports:
+      - "5005:86"   # host:container (ví dụ .NET)
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:86/health" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
